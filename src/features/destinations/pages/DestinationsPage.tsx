@@ -11,7 +11,7 @@ import type {
   DestinationFilters,
 } from '../types/destination';
 
-const PAGE_SIZE = 4;
+const PAGE_SIZE = 6;
 
 export function DestinationsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
