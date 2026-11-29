@@ -29,10 +29,12 @@ export function DestinationsPage() {
   const pageParam = Math.max(1, Number(searchParams.get('page') ?? '1') || 1);
 
   const [searchInput, setSearchInput] = useState(queryParam);
+  const [syncedQuery, setSyncedQuery] = useState(queryParam);
 
-  useEffect(() => {
+  if (queryParam !== syncedQuery) {
+    setSyncedQuery(queryParam);
     setSearchInput(queryParam);
-  }, [queryParam]);
+  }
 
   useEffect(() => {
     const timerId = window.setTimeout(() => {
@@ -83,6 +85,7 @@ export function DestinationsPage() {
 
   const resetFilters = () => {
     setSearchInput('');
+    setSyncedQuery('');
     setSearchParams({});
   };
 
