@@ -5,7 +5,10 @@ import { EmptyState } from '../../../shared/ui/EmptyState';
 import { ErrorState } from '../../../shared/ui/ErrorState';
 import { TripMetaForm } from '../../trip-plan/components/TripMetaForm';
 import type { TripPlanFormValues } from '../../trip-plan/schemas/tripPlanSchema';
-import { useTripPlanStore } from '../../trip-plan/store/useTripPlanStore';
+import {
+  calculateStopCostUsd,
+  useTripPlanStore,
+} from '../../trip-plan/store/useTripPlanStore';
 
 async function persistTripSnapshot(payload: {
   meta: TripPlanFormValues;
@@ -34,11 +37,11 @@ export function TripPlanPage() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const totalDays = stops.reduce((acc, stop) => acc + stop.days, 0);
-  const baseCostUsd = stops.reduce(
-    (acc, stop) => acc + stop.estimatedCostUsd,
+  const stopsCostUsd = stops.reduce(
+    (acc, stop) => acc + calculateStopCostUsd(stop),
     0
   );
-  const totalEstimatedUsd = baseCostUsd * tripMeta.travelers;
+  const totalEstimatedUsd = stopsCostUsd * tripMeta.travelers;
 
   const syncMutation = useMutation({
     mutationFn: persistTripSnapshot,
@@ -52,11 +55,11 @@ export function TripPlanPage() {
   const handleFormSubmit = async (values: TripPlanFormValues) => {
     setStatusMessage(null);
     updateTripMeta(values);
+    const nextTotalUsd = stopsCostUsd * values.travelers;
     await syncMutation.mutateAsync({
       meta: values,
       stopsCount: stops.length,
-      totalUsd:
-        stops.reduce((acc, s) => acc + s.estimatedCostUsd, 0) * values.travelers,
+      totalUsd: nextTotalUsd,
     });
   };
 
@@ -128,47 +131,52 @@ export function TripPlanPage() {
             />
           ) : (
             <div className="stops-list">
-              {stops.map((stop) => (
-                <div key={stop.destinationId} className="stop-item">
-                  <div>
-                    <Link
-                      to={`/destinations/${stop.destinationId}`}
-                      className="stop-item__title"
-                    >
-                      {stop.title}
-                    </Link>
-                    <p className="stop-item__meta">
-                      {stop.country} · базовий бюджет ~${stop.estimatedCostUsd}
-                    </p>
-                  </div>
+              {stops.map((stop) => {
+                const stopCostForOne = calculateStopCostUsd(stop);
+                const stopCostForGroup = stopCostForOne * tripMeta.travelers;
 
-                  <div className="stop-item__controls">
-                    <label className="stop-item__days">
-                      <span>Днів:</span>
-                      <input
-                        type="number"
-                        min={1}
-                        max={30}
-                        value={stop.days}
-                        className="input input--compact"
-                        onChange={(e) =>
-                          updateStopDays(
-                            stop.destinationId,
-                            Number(e.target.value) || 1
-                          )
-                        }
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      className="btn btn--secondary"
-                      onClick={() => removeStop(stop.destinationId)}
-                    >
-                      Прибрати
-                    </button>
+                return (
+                  <div key={stop.destinationId} className="stop-item">
+                    <div>
+                      <Link
+                        to={`/destinations/${stop.destinationId}`}
+                        className="stop-item__title"
+                      >
+                        {stop.title}
+                      </Link>
+                      <p className="stop-item__meta">
+                        {stop.country} · ~${stopCostForOne} ({stop.days} дн.) · ~${stopCostForGroup} за {tripMeta.travelers} осіб
+                      </p>
+                    </div>
+
+                    <div className="stop-item__controls">
+                      <label className="stop-item__days">
+                        <span>Днів:</span>
+                        <input
+                          type="number"
+                          min={1}
+                          max={30}
+                          value={stop.days}
+                          className="input input--compact"
+                          onChange={(e) =>
+                            updateStopDays(
+                              stop.destinationId,
+                              Number(e.target.value) || 1
+                            )
+                          }
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className="btn btn--secondary"
+                        onClick={() => removeStop(stop.destinationId)}
+                      >
+                        Прибрати
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
 
               <div className="trip-summary">
                 <div>
