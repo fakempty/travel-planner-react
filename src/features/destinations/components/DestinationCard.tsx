@@ -50,20 +50,20 @@ export function DestinationCard({ destination }: DestinationCardProps) {
       <div className="destination-card__actions">
         <Link
           to={`/destinations/${destination.id}`}
-          className="btn btn--secondary"
+          className="btn btn--secondary btn--sm"
         >
           Деталі
         </Link>
         <button
           type="button"
-          className="btn btn--secondary"
+          className="btn btn--secondary btn--sm"
           onClick={() => toggleSaved(destination.id)}
         >
           {isSaved ? 'Збережено' : 'Зберегти'}
         </button>
         <button
           type="button"
-          className="btn btn--primary"
+          className="btn btn--primary btn--sm"
           disabled={isInTrip}
           onClick={() => addDestinationToTrip(destination)}
         >

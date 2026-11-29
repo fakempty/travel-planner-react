@@ -125,6 +125,7 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 1rem;
+  align-items: stretch;
 }
 
 .destination-card {
@@ -134,6 +135,7 @@ body {
   padding: 1.15rem;
   display: flex;
   flex-direction: column;
+  height: 100%;
   gap: 0.65rem;
 
   &__badges {
@@ -169,8 +171,8 @@ body {
 
   &__actions {
     display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
+    gap: 0.4rem;
+    flex-wrap: nowrap;
   }
 }
 
@@ -201,6 +203,13 @@ body {
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
+  white-space: nowrap;
+
+  &--sm {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.86rem;
+    flex: 1 1 0;
+  }
 
   &:disabled {
     opacity: 0.55;

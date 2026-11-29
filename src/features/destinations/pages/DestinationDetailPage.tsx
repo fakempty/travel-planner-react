@@ -6,6 +6,20 @@ import {
   useDestinationDetailQuery,
   useDestinationWeatherQuery,
 } from '../hooks/useDestinations';
+import type { Destination } from '../types/destination';
+
+const CATEGORY_LABELS: Record<Destination['category'], string> = {
+  sea: 'Море',
+  mountains: 'Гори',
+  city: 'Місто',
+  nature: 'Природа',
+};
+
+const BUDGET_LABELS: Record<Destination['budgetTier'], string> = {
+  budget: 'Бюджетний',
+  comfort: 'Комфорт',
+  premium: 'Преміум',
+};
 
 export function DestinationDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -20,6 +34,7 @@ export function DestinationDetailPage() {
   );
   const toggleSaved = useTripPlanStore((s) => s.toggleSaved);
   const addDestinationToTrip = useTripPlanStore((s) => s.addDestinationToTrip);
+  const removeStop = useTripPlanStore((s) => s.removeStop);
 
   if (detailQuery.isLoading) {
     return (
@@ -48,6 +63,9 @@ export function DestinationDetailPage() {
   }
 
   const destination = detailQuery.data;
+  const perDayUsd = Math.round(
+    destination.estimatedCostUsd / Math.max(1, destination.recommendedDays)
+  );
 
   return (
     <section className="page">
@@ -63,20 +81,35 @@ export function DestinationDetailPage() {
           >
             {isSaved ? 'Прибрати зі збережених' : 'Зберегти напрямок'}
           </button>
-          <button
-            type="button"
-            className="btn btn--primary"
-            disabled={isInTrip}
-            onClick={() => addDestinationToTrip(destination)}
-          >
-            {isInTrip ? 'Вже у маршруті' : 'Додати до маршруту'}
-          </button>
+          {isInTrip ? (
+            <button
+              type="button"
+              className="btn btn--secondary"
+              onClick={() => removeStop(destination.id)}
+            >
+              Прибрати з маршруту
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => addDestinationToTrip(destination)}
+            >
+              Додати до маршруту
+            </button>
+          )}
         </div>
       </div>
 
       <article className="detail-card">
         <header className="detail-card__header">
           <div>
+            <div className="destination-card__badges" style={{ marginBottom: '0.5rem' }}>
+              <span className="badge">{CATEGORY_LABELS[destination.category]}</span>
+              <span className="badge badge--muted">
+                {BUDGET_LABELS[destination.budgetTier]}
+              </span>
+            </div>
             <p className="detail-card__eyebrow">
               {destination.country} · {destination.region}
             </p>
@@ -86,7 +119,9 @@ export function DestinationDetailPage() {
           <div className="detail-card__price">
             <span>Орієнтовний бюджет</span>
             <strong>${destination.estimatedCostUsd}</strong>
-            <small>на {destination.recommendedDays} дн.</small>
+            <small>
+              на {destination.recommendedDays} дн. (~${perDayUsd}/день)
+            </small>
           </div>
         </header>
 
@@ -122,7 +157,8 @@ export function DestinationDetailPage() {
                     {weatherQuery.data.conditionLabel}
                   </p>
                   <p className="weather-box__meta">
-                    Вітер: {weatherQuery.data.windSpeedKmh} км/год
+                    Вітер: {weatherQuery.data.windSpeedKmh} км/год · Координати:{' '}
+                    {destination.latitude.toFixed(2)}, {destination.longitude.toFixed(2)}
                   </p>
                 </div>
               </div>

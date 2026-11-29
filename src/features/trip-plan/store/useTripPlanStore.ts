@@ -8,6 +8,7 @@ export interface TripStopItem {
   title: string;
   country: string;
   days: number;
+  recommendedDays: number;
   estimatedCostUsd: number;
 }
 
@@ -29,6 +30,16 @@ const DEFAULT_TRIP_META: TripPlanFormValues = {
   travelers: 2,
   notes: '',
 };
+
+export function calculateStopCostUsd(stop: {
+  days: number;
+  recommendedDays?: number;
+  estimatedCostUsd: number;
+}): number {
+  const baseDays = Math.max(1, stop.recommendedDays ?? stop.days ?? 1);
+  const safeDays = Math.max(1, stop.days);
+  return Math.round((stop.estimatedCostUsd / baseDays) * safeDays);
+}
 
 export const useTripPlanStore = create<TripPlanState>()(
   persist(
@@ -63,6 +74,7 @@ export const useTripPlanStore = create<TripPlanState>()(
           if (alreadyAdded) {
             return state;
           }
+          const baseDays = Math.max(1, destination.recommendedDays);
           return {
             stops: [
               ...state.stops,
@@ -70,7 +82,8 @@ export const useTripPlanStore = create<TripPlanState>()(
                 destinationId: destination.id,
                 title: destination.title,
                 country: destination.country,
-                days: destination.recommendedDays,
+                days: baseDays,
+                recommendedDays: baseDays,
                 estimatedCostUsd: destination.estimatedCostUsd,
               },
             ],
