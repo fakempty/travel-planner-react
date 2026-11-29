@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router';
 import { EmptyState } from '../../../shared/ui/EmptyState';
 import { ErrorState } from '../../../shared/ui/ErrorState';
+import { useTripPlanStore } from '../../trip-plan/store/useTripPlanStore';
 import {
   useDestinationDetailQuery,
   useDestinationWeatherQuery,
@@ -10,6 +11,15 @@ export function DestinationDetailPage() {
   const { id } = useParams<{ id: string }>();
   const detailQuery = useDestinationDetailQuery(id);
   const weatherQuery = useDestinationWeatherQuery(detailQuery.data);
+
+  const isSaved = useTripPlanStore((s) =>
+    id ? s.savedIds.includes(id) : false
+  );
+  const isInTrip = useTripPlanStore((s) =>
+    id ? s.stops.some((stop) => stop.destinationId === id) : false
+  );
+  const toggleSaved = useTripPlanStore((s) => s.toggleSaved);
+  const addDestinationToTrip = useTripPlanStore((s) => s.addDestinationToTrip);
 
   if (detailQuery.isLoading) {
     return (
@@ -45,6 +55,23 @@ export function DestinationDetailPage() {
         <Link to="/" className="btn btn--secondary">
           ← Назад до каталогу
         </Link>
+        <div className="detail-nav__actions">
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={() => toggleSaved(destination.id)}
+          >
+            {isSaved ? 'Прибрати зі збережених' : 'Зберегти напрямок'}
+          </button>
+          <button
+            type="button"
+            className="btn btn--primary"
+            disabled={isInTrip}
+            onClick={() => addDestinationToTrip(destination)}
+          >
+            {isInTrip ? 'Вже у маршруті' : 'Додати до маршруту'}
+          </button>
+        </div>
       </div>
 
       <article className="detail-card">
