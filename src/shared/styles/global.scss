@@ -481,3 +481,66 @@ body {
   background: rgba(2, 132, 199, 0.12);
   color: $accent;
 }
+
+@media (max-width: 640px) {
+  .layout {
+    &__header {
+      padding: 0.85rem 1rem;
+    }
+
+    &__nav {
+      width: 100%;
+      gap: 0.45rem;
+    }
+
+    &__link {
+      flex: 1 1 0;
+      text-align: center;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.9rem;
+    }
+
+    &__content {
+      padding: 1rem;
+    }
+  }
+
+  .page__title {
+    font-size: 1.45rem;
+  }
+
+  .cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .destination-card__actions {
+    flex-wrap: wrap;
+  }
+
+  .detail-card {
+    padding: 1.1rem;
+
+    &__price {
+      width: 100%;
+      align-items: flex-start;
+    }
+  }
+
+  .detail-nav,
+  .detail-nav__actions {
+    width: 100%;
+  }
+
+  .detail-nav__actions > .btn {
+    flex: 1 1 auto;
+  }
+
+  .stop-item {
+    align-items: flex-start;
+
+    &__controls {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+}
